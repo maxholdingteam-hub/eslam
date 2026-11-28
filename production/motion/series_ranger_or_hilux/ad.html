@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;800;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#111;font-family:Tajawal}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.noise{position:absolute;inset:0;background:url(as/noise.png);opacity:.18;mix-blend-mode:multiply}
+.e{position:absolute;will-change:transform,opacity}
+.t{direction:rtl;text-align:center;font-family:Lalezar,Tajawal;line-height:1.15;white-space:nowrap;left:0;right:0}
+.hl{position:relative;display:inline-block;padding:0 22px}
+.hl::before{content:'';position:absolute;left:0;right:0;top:22%;bottom:8%;background:var(--hc,#F2C14E);transform:skew(-8deg) scaleX(var(--hx,1));transform-origin:right;z-index:-1;border-radius:6px}
+img.c{filter:drop-shadow(0 16px 18px rgba(0,0,0,.35))}
+.badge{left:0;right:0;text-align:center}
+.badge span{display:inline-block;background:#111;color:#F2C14E;font-family:Lalezar,Tajawal;font-size:96px;padding:18px 60px 6px;border-radius:24px;transform:rotate(-3deg);box-shadow:10px 10px 0 rgba(0,0,0,.25)}
+.pill{display:inline-block;background:#F2C14E;color:#111;border-radius:80px;padding:14px 70px;font-family:Arial;font-weight:900;font-size:72px;letter-spacing:4px}
+svg{position:absolute;overflow:visible}
+.lbl{direction:rtl;text-align:center;font-family:Lalezar,Tajawal}
+.num{left:0;right:0;text-align:center}.num span{display:inline-block;width:210px;height:210px;line-height:250px;border-radius:50%;background:#111;color:#F2C14E;font-family:Lalezar;font-size:170px;box-shadow:10px 10px 0 rgba(0,0,0,.2)}
+#tag{position:absolute;top:70px;left:0;right:0;text-align:center;z-index:9}#tag span{display:inline-block;direction:rtl;background:#111;color:#fff;font-family:Tajawal;font-weight:800;font-size:40px;padding:10px 32px;border-radius:40px}#tag b{color:#F2C14E}
+.seal{left:0;right:0;text-align:center}
+.seal span{display:inline-block;border:14px solid currentColor;border-radius:26px;padding:16px 56px 0;font-family:Lalezar;font-size:160px;line-height:1.1;background:rgba(255,255,255,.88);transform:rotate(-10deg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.q{direction:rtl;text-align:center;font-family:Lalezar;line-height:1.25;left:70px;width:940px}
+</style></head><body><div id="cam"></div><div id="tag"><span><b>نختصرها لك</b> · رينجر ولا هايلكس؟</span></div>
+<script>
+const O=0.3;
+const BLK='#121214',YEL='#F2C14E',RED='#E5383B',CRM='#F4EAD5',TEAL='#1FA39A';
+const SC=[['A',0,3.55,RED],['B',3.55,8.95,BLK],['C',8.95,15.4,YEL],['D',15.4,21.4,TEAL],['E',21.4,28.6,CRM],['F',28.6,32.5,BLK],['Z',32.5,99,BLK]];
+const E=[
+['A',0.0,'stamp',`<div class="e t" style="top:190px;font-size:160px;color:#fff">رينجر <span style="color:#F2C14E">ولا</span></div>`],
+['A',1.3,'stamp',`<div class="e t" style="top:380px;font-size:160px;color:#fff">هايلكس؟</div>`],
+['A',0.2,'slideR',`<img class="e c" src="as/c_ran.png" style="width:520px;left:540px;top:660px">`],
+['A',0.72,'slideL',`<img class="e c" src="as/c_hil.png" style="width:520px;left:20px;top:640px">`],
+['A',0.6,'pop',`<div class="e num" style="top:660px"><span style="width:150px;height:150px;line-height:175px;font-size:90px">VS</span></div>`],
+['A',2.27,'pop',`<div class="e badge" style="top:950px"><span>نختصرها لك</span></div>`],
+['A',0.3,'up',`<img class="e c" src="as/c_t_flex.png" style="width:700px;left:190px;top:1130px">`],
+['B',4.01,'stamp',`<div class="e t" style="top:230px;font-size:150px;color:#fff">الاثنين:</div>`],
+['B',4.93,'stamp',`<div class="e t" style="top:430px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:92px;padding:12px 44px 2px;background:#F2C14E;color:#111">دبل كابينة</span></div>`],
+['B',6.21,'stamp',`<div class="e t" style="top:600px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:92px;padding:12px 44px 2px;background:#fff;color:#111">دفع رباعي 4×4</span></div>`],
+['B',7.55,'pop',`<img class="e c" src="as/c_o_mud.png" style="width:660px;left:210px;top:800px">`],
+['B',8.0,'up',`<div class="e t" style="top:1540px;font-size:100px;color:#fff"><span class="hl" style="--hc:#E5383B;color:#fff">للشغل والبَرّ</span></div>`],
+['C',9.37,'slideR',`<img class="e c" src="as/c_ran.png" style="width:800px;left:140px;top:220px">`],
+['C',9.43,'stamp',`<div class="e seal" style="top:640px;color:#121214"><span style="font-size:96px;padding:10px 40px 0;border-width:10px">الرينجر</span></div>`],
+['C',10.43,'up',`<div class="e t" style="top:850px;font-size:100px;color:#111"><span class="hl" style="--hc:#121214;color:#F2C14E">محرك تيربو</span></div>`],
+['C',11.97,'pop',`<img class="e c" src="as/c_o_vscreen.png" style="width:480px;left:560px;top:1020px">`],
+['C',11.97,'up',`<div class="e lbl" style="left:40px;width:500px;top:1080px;font-size:84px;color:#111;line-height:1.2">شاشة طولية<br><span class="hl" style="--hc:#fff">كبيرة</span></div>`],
+['C',13.71,'stamp',`<div class="e lbl" style="left:40px;width:500px;top:1400px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:70px;padding:12px 44px 2px;background:#E5383B;color:#fff">إضاءة مميّزة</span></div>`],
+['D',15.87,'slideL',`<img class="e c" src="as/c_hil.png" style="width:780px;left:150px;top:220px">`],
+['D',15.93,'stamp',`<div class="e seal" style="top:660px;color:#121214"><span style="font-size:96px;padding:10px 40px 0;border-width:10px">الهايلكس</span></div>`],
+['D',16.99,'stamp',`<div class="e t" style="top:870px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:84px;padding:12px 44px 2px;background:#121214;color:#fff">معروف بالتحمّل</span></div>`],
+['D',18.53,'pop',`<img class="e c" src="as/c_o_bed.png" style="width:470px;left:570px;top:1060px">`],
+['D',18.53,'up',`<div class="e lbl" style="left:40px;width:520px;top:1100px;font-size:84px;color:#fff;line-height:1.2">بسيط<br><span class="hl" style="--hc:#F2C14E;color:#111">وعملي</span></div>`],
+['D',19.89,'stamp',`<div class="e lbl" style="left:40px;width:520px;top:1400px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:70px;padding:12px 44px 2px;background:#fff;color:#111">ويخدمك سنين</span></div>`],
+['E',21.79,'up',`<div class="e lbl" style="left:560px;width:490px;top:250px;font-size:64px;color:#111;line-height:1.25">تبي <span class="hl" style="--hc:#F2C14E">التقنية</span><br>والتصميم؟</div>`],
+['E',24.05,'pop',`<img class="e c" src="as/c_ran.png" style="width:480px;left:565px;top:540px">`],
+['E',24.11,'stamp',`<div class="e lbl" style="left:560px;width:490px;top:820px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:60px;padding:12px 44px 2px;background:#121214;color:#fff">الرينجر</span></div>`],
+['E',25.05,'up',`<div class="e lbl" style="left:30px;width:490px;top:250px;font-size:64px;color:#111;line-height:1.25">تبي <span class="hl" style="--hc:#F2C14E">البساطة</span><br>والتحمّل؟</div>`],
+['E',27.49,'pop',`<img class="e c" src="as/c_hil.png" style="width:480px;left:35px;top:520px">`],
+['E',27.55,'stamp',`<div class="e lbl" style="left:30px;width:490px;top:820px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:60px;padding:12px 44px 2px;background:#121214;color:#fff">الهايلكس</span></div>`],
+['E',21.9,'up',`<img class="e c" src="as/c_t_flex.png" style="width:600px;left:240px;top:1180px">`],
+['F',29.01,'up',`<div class="e t" style="top:260px;font-size:100px;color:#fff;line-height:1.25">وعندنا<br><span class="hl" style="--hc:#F2C14E;color:#111">اللي يناسبك</span></div>`],
+['F',30.47,'stamp',`<div class="e t" style="top:640px"><span class="pill" style="font-family:Lalezar;letter-spacing:0;font-weight:400;font-size:96px;padding:18px 60px 4px">كاش أو تمويل</span></div>`],
+['F',29.1,'up',`<img class="e c" src="as/c_t_salute.png" style="width:680px;left:200px;top:900px">`],
+['Z',32.5,'pop',`<img class="e" src="as/logo_full.png" style="width:760px;left:160px;top:640px">`],
+['Z',32.7,'pop',`<div class="e t" style="top:1000px"><span class="pill">920018915</span></div>`]];
+const cam=document.getElementById('cam');
+SC.forEach(([id,a,b,bg])=>{const d=document.createElement('div');d.className='sc';d.id='S'+id;d.style.background=bg;d.innerHTML='<div class="noise"></div>';cam.appendChild(d);});
+const EL=E.map(([s,at,an,h],i)=>{const w=document.createElement('div');w.innerHTML=h;const el=w.firstElementChild;document.getElementById('S'+s).appendChild(el);return {el,at,an,s,base:el.style.transform||''};});
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),bo=x=>{const c1=2.2,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function hash(n){return Math.sin(n*127.1)*43758.5453%1}
+function render(TT){const t=TT-O; let shake=0, punch=0;
+ SC.forEach(([id,a,b])=>{const on=t>=a-0.001&&t<b; document.getElementById('S'+id).style.display=on?'block':'none'; if(on){const k=t-a; shake=Math.max(shake,Math.exp(-k*9)); punch=Math.exp(-k*7);} });
+ EL.forEach(({el,at,an})=>{const k=cl((t-at)/0.4); let op=t>=at?1:0, tr='';
+  if(an==='up'){tr=`translateY(${(1-eo(k))*80}px)`;op=cl((t-at)/0.2);}
+  else if(an==='pop'){tr=`scale(${t<at?0:bo(k)}) rotate(${Math.sin((t-at)*2.4)*1.5}deg)`;}
+  else if(an==='stamp'){const kk=cl((t-at)/0.25); tr=`scale(${2.4-1.4*eo(kk)}) rotate(${(1-kk)*12-2}deg)`;op=kk;}
+  else if(an==='slideR'){tr=`translateX(${(1-eo(k))*900}px) rotate(${(1-eo(k))*10}deg)`;}
+  else if(an==='slideL'){tr=`translateX(${(1-eo(k))*-900}px) rotate(${(1-eo(k))*-10}deg)`;}
+  else if(an==='draw'){el.querySelectorAll('path,ellipse').forEach(p=>p.setAttribute('stroke-dashoffset',1-eo(cl((t-at)/0.5))));}
+  if(an!=='draw'){el.style.transform=tr;} el.style.opacity=op;
+  el.querySelectorAll('.hl').forEach(h=>h.style.setProperty('--hx',eo(cl((t-at-0.15)/0.3))));
+  el.querySelectorAll('.lateDraw').forEach(p=>p.setAttribute('stroke-dashoffset',1-eo(cl((t-(+p.dataset.at))/0.4))));
+ });
+ const sx=Math.sin(t*90)*14*shake, sy=Math.cos(t*77)*10*shake; document.getElementById('tag').style.opacity=t>=32.5?0:1; cam.style.transform=`translate(${sx}px,${sy}px) scale(${1+0.06*punch})`;
+}
+window.render=render; render(0);
+</script></body></html>

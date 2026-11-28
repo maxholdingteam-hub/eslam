@@ -27,7 +27,7 @@ Marketing content for **Max Motors** (Saudi car dealer) and its sister brand **M
   - Short lines.
   - Avoid foreign loanwords (البودي, تشيّك…), and avoid «تدوّر», which comes out as «تتدوّر».
   - Avoid ق where you can.
-  - Write «البَرّ» with diacritics; plain «البر» is mispronounced.
+  - Write «البَرّ» with diacritics; plain «البر» is mispronounced. Write «تَبِي» with diacritics too (plain «تبي» often comes out as «تبقى»).
 - **Every line:**
   - Generate 2 takes per line, as separate clips.
   - Check them with whisper medium and pick the cleanest.
@@ -84,6 +84,7 @@ For any large request, start with `head-of-marketing`: it plans, delegates and g
   - Ep. «باترول ولا سيكويا؟» (both in our listings → «وعندنا الاثنين»; both 7 seats + 4×4; Patrol = 6-cyl turbo, 9-speed, new design, presence; Sequoia = hybrid petrol+electric, 10-speed, saves fuel; COLOR car cut-outs from listings (carcut color) for variety; Marcus take va; presenter expressions t_scale/t_thumbs; identity cover on Tuwaiq road): `series_patrol_or_sequoia`
   - Ep. «ألتيما ولا كامري؟» (both in listings; both 4-cyl 2.5L, 5 seats; Altima = smooth economical CVT («جير ناعم وموفّر»), big screen, sporty design; Camry = 8-speed, stable on the road, well-known name; color cut-outs via carcut with the gold-M box disabled (the box cut into car roofs); Marcus take vb; expressions t_count/t_wink; cover on Jeddah corniche): `series_altima_or_camry`
   - Ep. «توسان ولا سبورتاج؟» (Sportage in listings, Tucson NOT → ending «وعندنا اللي يناسبك»; shared: same family, 5 seats, wide curved screen; Tucson = sharp lines, hidden lights in the grille, calm luxury; Sportage = boomerang lights, rotary gear, panoramic roof; Tucson cut-out generated in color on green; Sportage via carcut color WITH the gold-M box (without it the M remnant stays on the hood) — check each car; VO = va hook + vb, verdict regenerated as «تَبِي» via the Higgsfield MCP generate_audio (model elevenlabs_v4 with a `dialogue` list) when the CLI create hung; build.py + times.json rebuild the page): `series_tucson_or_sportage`
+  - Ep. «رينجر ولا هايلكس؟» (Ranger in listings, Hilux NOT → «وعندنا اللي يناسبك»; shared: double cab, 4×4, work + «البَرّ»; Ranger = turbo engine, big vertical screen, distinctive lights; Hilux = known durability, simple and practical, lasts years; Ranger via carcut color with the gold-M box (clean), Hilux generated in color on green; VO + music via the Higgsfield MCP (CLI create hangs), «تَبِي» written with diacritics came out right in take vb, hook from va (clear «ولا»); expressions t_flex/t_salute; cover in AlUla rocks): `series_ranger_or_hilux`
 - **Promo, 4 steps on a board-game road map (no name):** `promo_4steps_roadmap`
 - **Promo, chalkboard menu «وش تطلب اليوم؟» (color car cut-outs, own music):** `promo_menu`
 - **Promo, chat with voice notes in the presenter's cloned voice:** `promo_chat_voicenotes`
