@@ -113,6 +113,7 @@ footer nav a{color:var(--mute)}`;
 
 const navLinks = () => `<nav aria-label="خدمات ماكس ديزاين">${SERVICES.map((s) => `<a href="/services/${s.slug}/">${esc((s.svc || SVC[s.i])[0])}</a>`).join('')}</nav>
 <nav aria-label="أعمال ماكس ديزاين">${P.map((p) => `<a href="/projects/${p.id}/">${esc(p.ar)}</a>`).join('')}</nav>
+<nav aria-label="كتالوج ماكس ديزاين"><a href="/catalog/">كتالوج التصاميم 2026</a></nav>
 <nav aria-label="مدونة ماكس ديزاين"><a href="/blog/">المدونة</a>${ARTICLES.map((a) => `<a href="/blog/${a.slug}/">${esc(a.title)}</a>`).join('')}</nav>`;
 
 const page = ({ url, title, desc, image, h1, crumbs, body, schema }) => `<!doctype html>
@@ -282,7 +283,7 @@ fs.writeFileSync(path.join(SITE, 'index.html'), h);
 
 // ---- sitemap ----
 const today = new Date().toISOString().slice(0, 10);
-const urls = [['/', '1.0'], ...SERVICES.map((s) => [`/services/${s.slug}/`, '0.9']), ...P.map((p) => [`/projects/${p.id}/`, '0.8']), ['/blog/', '0.7'], ...ARTICLES.map((a) => [`/blog/${a.slug}/`, '0.7']), ['/tour/', '0.6'], ['/style/', '0.6'], ['/contact/', '0.5']];
+const urls = [['/', '1.0'], ...SERVICES.map((s) => [`/services/${s.slug}/`, '0.9']), ...P.map((p) => [`/projects/${p.id}/`, '0.8']), ['/catalog/', '0.8'], ['/blog/', '0.7'], ...ARTICLES.map((a) => [`/blog/${a.slug}/`, '0.7']), ['/tour/', '0.6'], ['/style/', '0.6'], ['/contact/', '0.5']];
 fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, pr]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join('\n')}
