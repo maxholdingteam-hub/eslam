@@ -11,6 +11,7 @@ import { ARTICLES } from './articles.mjs';
 const SITE = path.resolve('max-design-site');
 const ORIGIN = 'https://maxdesign.sa';
 const MAP = 'https://www.google.com/maps?cid=13289472720349933852';
+const APPLE_MAP = 'https://maps.apple.com/?ll=24.82749,46.8250283&amp;q='+encodeURIComponent('ماكس ديزاين');
 const WA = 'https://wa.me/966579277975';
 const TEL = '+966579277975';
 
@@ -146,7 +147,7 @@ ${body}
 <section class="cta">
 <h2 style="margin-top:0">خلّنا نصمّم مساحتك</h2>
 <p>ماكس ديزاين · شارع وادي الصخيرة، القادسية، الرياض. كلّمنا على الواتساب وابعت نوع المشروع والمساحة والحي.</p>
-<div class="btns"><a class="btn main" href="${WA}">واتساب 0579277975</a><a class="btn" href="tel:${TEL}">اتصال</a><a class="btn" href="${MAP}" target="_blank" rel="noopener">موقعنا على جوجل ماب</a></div>
+<div class="btns"><a class="btn main" href="${WA}">واتساب 0579277975</a><a class="btn" href="tel:${TEL}">اتصال</a><a class="btn" href="${MAP}" target="_blank" rel="noopener">جوجل ماب</a><a class="btn" href="${APPLE_MAP}" target="_blank" rel="noopener">خرائط آبل</a></div>
 </section>
 </main>
 <footer>${navLinks()}<div>© ماكس ديزاين Max Design · تصميم داخلي وتنفيذ في الرياض</div></footer>
