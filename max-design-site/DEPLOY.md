@@ -22,6 +22,6 @@ server-side form storage on this host.
 After going live, add the site in Google Search Console and submit `https://maxdesign.sa/sitemap.xml`.
 
 ## SEO pages (services + projects)
-`/services/*` and `/projects/*` and `sitemap.xml` are generated from the `SVC` and `P` data in `index.html`.
-After editing projects or services in `index.html`, run from the repo root: `node tools/build-seo-pages.mjs`.
+`/services/*`, `/projects/*`, `/blog/*` and `sitemap.xml` are generated from the `SVC` and `P` data in `index.html`.
+Articles live in `tools/articles.mjs`. After editing articles, or projects or services in `index.html`, run from the repo root: `node tools/build-seo-pages.mjs`.
 Local preview: `node tools/serve.mjs` → http://localhost:8787

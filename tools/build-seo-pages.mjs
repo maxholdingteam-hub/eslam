@@ -1,10 +1,12 @@
 // Generates crawlable SEO pages for maxdesign.sa from the data already in max-design-site/index.html:
 //   /services/<slug>/  one page per service
 //   /projects/<id>/    one page per portfolio project
+//   /blog/ and /blog/<slug>/  articles from tools/articles.mjs
 // and rewrites sitemap.xml plus the link block between <!--seo-links--> markers in index.html.
 // Run from the repo root:  node tools/build-seo-pages.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { ARTICLES } from './articles.mjs';
 
 const SITE = path.resolve('max-design-site');
 const ORIGIN = 'https://maxdesign.sa';
@@ -98,7 +100,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margi
 footer nav a{color:var(--mute)}`;
 
 const navLinks = () => `<nav aria-label="خدمات ماكس ديزاين">${SERVICES.map((s) => `<a href="/services/${s.slug}/">${esc(SVC[s.i][0])}</a>`).join('')}</nav>
-<nav aria-label="أعمال ماكس ديزاين">${P.map((p) => `<a href="/projects/${p.id}/">${esc(p.ar)}</a>`).join('')}</nav>`;
+<nav aria-label="أعمال ماكس ديزاين">${P.map((p) => `<a href="/projects/${p.id}/">${esc(p.ar)}</a>`).join('')}</nav>
+<nav aria-label="مدونة ماكس ديزاين"><a href="/blog/">المدونة</a>${ARTICLES.map((a) => `<a href="/blog/${a.slug}/">${esc(a.title)}</a>`).join('')}</nav>`;
 
 const page = ({ url, title, desc, image, h1, crumbs, body, schema }) => `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -211,6 +214,47 @@ ${related.length ? `<h2>خدمات مرتبطة</h2><ul class="pts">${related.ma
   }));
 }
 
+// ---- blog ----
+const renderBlock = ([t, v]) => {
+  if (t === 'p') return `<p>${esc(v)}</p>`;
+  if (t === 'h2') return `<h2>${esc(v)}</h2>`;
+  if (t === 'ul') return `<ul class="pts">${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (t === 'links') return `<h2>اقرأ وشوف أكثر</h2><ul class="pts">${v.map(([l, u]) => `<li><a href="${u}">${esc(l)}</a></li>`).join('')}</ul>`;
+  throw new Error(`unknown block ${t}`);
+};
+const fmtDate = (d) => new Date(d).toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' });
+for (const a of ARTICLES) {
+  const url = `/blog/${a.slug}/`;
+  if (!fs.existsSync(path.join(SITE, 'img', a.image))) throw new Error(`missing image ${a.image}`);
+  const body = `<p class="crumb" style="margin-top:10px">ماكس ديزاين · ${fmtDate(a.date)}</p>
+<div class="hero"><img src="/img/${a.image}" alt="${esc(a.title)}" width="1600" height="900"></div>
+<article>${a.body.map(renderBlock).join('\n')}</article>
+<h2>أسئلة شائعة</h2>
+${a.faq.map(([q, ans]) => `<details><summary>${esc(q)}</summary><p>${esc(ans)}</p></details>`).join('')}`;
+  write(`blog/${a.slug}`, page({
+    url, image: a.image, h1: a.title, title: `${a.title} | ماكس ديزاين`, desc: a.desc,
+    crumbs: [['الرئيسية', '/'], ['المدونة', '/blog/'], [a.title]],
+    body,
+    schema: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'Article', headline: a.title, description: a.desc, image: `${ORIGIN}/img/${a.image}`, datePublished: a.date, dateModified: a.date, inLanguage: 'ar', mainEntityOfPage: ORIGIN + url, author: { '@type': 'Organization', name: 'ماكس ديزاين', url: `${ORIGIN}/` }, publisher: business },
+      { '@type': 'FAQPage', mainEntity: a.faq.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) },
+      breadcrumb([['الرئيسية', '/'], ['المدونة', '/blog/'], [a.title, url]]),
+    ] },
+  }));
+}
+write('blog', page({
+  url: '/blog/', image: ARTICLES[0].image, h1: 'مدونة ماكس ديزاين: أفكار ونصائح التصميم الداخلي',
+  title: 'مدونة التصميم الداخلي | ماكس ديزاين الرياض',
+  desc: 'مقالات ماكس ديزاين عن التصميم الداخلي وتنفيذ الفلل والمجالس في الرياض: التكلفة، الستايلات، الأخطاء الشائعة، ومراحل المشروع.',
+  crumbs: [['الرئيسية', '/'], ['المدونة']],
+  body: `<p class="lead">نصائح عملية من فريق ماكس ديزاين تساعدك تخطط بيتك قبل ما تبدأ.</p>
+<div class="cards" style="margin-top:26px">${ARTICLES.map((a) => `<a href="/blog/${a.slug}/"><img src="/img/${a.image}" alt="${esc(a.title)}" loading="lazy"><span>${esc(a.title)}</span></a>`).join('')}</div>`,
+  schema: { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Blog', name: 'مدونة ماكس ديزاين', url: `${ORIGIN}/blog/`, publisher: business, blogPost: ARTICLES.map((a) => ({ '@type': 'BlogPosting', headline: a.title, url: `${ORIGIN}/blog/${a.slug}/`, datePublished: a.date })) },
+    breadcrumb([['الرئيسية', '/'], ['المدونة', '/blog/']]),
+  ] },
+}));
+
 // ---- crawlable links on the homepage ----
 const START = '<!--seo-links-->', END = '<!--/seo-links-->';
 const block = `${START}<nav class="seo-links" aria-label="روابط الموقع">${navLinks()}</nav>${END}`;
@@ -225,10 +269,10 @@ fs.writeFileSync(path.join(SITE, 'index.html'), h);
 
 // ---- sitemap ----
 const today = new Date().toISOString().slice(0, 10);
-const urls = [['/', '1.0'], ...SERVICES.map((s) => [`/services/${s.slug}/`, '0.9']), ...P.map((p) => [`/projects/${p.id}/`, '0.8']), ['/tour/', '0.6'], ['/style/', '0.6'], ['/contact/', '0.5']];
+const urls = [['/', '1.0'], ...SERVICES.map((s) => [`/services/${s.slug}/`, '0.9']), ...P.map((p) => [`/projects/${p.id}/`, '0.8']), ['/blog/', '0.7'], ...ARTICLES.map((a) => [`/blog/${a.slug}/`, '0.7']), ['/tour/', '0.6'], ['/style/', '0.6'], ['/contact/', '0.5']];
 fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, pr]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join('\n')}
 </urlset>
 `);
-console.log(`services: ${SERVICES.length}, projects: ${P.length}, sitemap urls: ${urls.length}`);
+console.log(`services: ${SERVICES.length}, projects: ${P.length}, articles: ${ARTICLES.length}, sitemap urls: ${urls.length}`);
