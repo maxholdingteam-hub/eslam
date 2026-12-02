@@ -1,0 +1,234 @@
+// Generates crawlable SEO pages for maxdesign.sa from the data already in max-design-site/index.html:
+//   /services/<slug>/  one page per service
+//   /projects/<id>/    one page per portfolio project
+// and rewrites sitemap.xml plus the link block between <!--seo-links--> markers in index.html.
+// Run from the repo root:  node tools/build-seo-pages.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SITE = path.resolve('max-design-site');
+const ORIGIN = 'https://maxdesign.sa';
+const MAP = 'https://www.google.com/maps?cid=13289472720349933852';
+const WA = 'https://wa.me/966579277975';
+const TEL = '+966579277975';
+
+const home = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+const grab = (name) => {
+  const start = home.indexOf(`const ${name} = [`);
+  if (start < 0) throw new Error(`${name} not found in index.html`);
+  const end = home.indexOf('\n];', start);
+  return new Function(`return ${home.slice(start + `const ${name} = `.length, end + 3)}`)();
+};
+const SVC = grab('SVC');
+const P = grab('P');
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Service copy. Facts only from the site itself: process, scope, contact. No prices or promises.
+const SERVICES = [
+  { slug: 'palaces', i: 0, kw: 'تصميم قصور في الرياض', projects: ['sih', 'residence'],
+    h1: 'تصميم وتنفيذ القصور في الرياض',
+    intro: 'نصمم القصور من الواجهة لين آخر تفصيلة في الداخل: توزيع الأجنحة والمجالس، الواجهات الحجرية، الأسقف والإضاءة، واختيار خامات فاخرة تناسب طريقة عيش العائلة.',
+    points: ['تصميم معماري يراعي المناخ والخصوصية وتوزيع المجالس والأجنحة', 'تصميم واجهات بالحجر الطبيعي والزجاج والإضاءة', 'تصميم داخلي للمجالس والصالات وغرف النوم والحمامات', 'تصور ثلاثي الأبعاد (3D) لكل مساحة قبل التنفيذ', 'إشراف على التنفيذ لين التسليم'] },
+  { slug: 'villas', i: 1, kw: 'تصميم فلل في الرياض', projects: ['residence', 'villa', 'forest'],
+    h1: 'تصميم وتنفيذ الفلل في الرياض',
+    intro: 'تصميم فيلا متكامل لكل الأدوار: المخططات، الواجهة، التصميم الداخلي للمجلس والصالة وغرف النوم وغرف الأطفال والحمامات، وبعدها إشراف كامل على التنفيذ لين تستلم المفتاح.',
+    points: ['مخططات معمارية وتوزيع مساحات لكل دور', 'تصميم داخلي للمجالس والصالات وغرف النوم وغرف الأطفال', 'لوحات ألوان ومود بورد وخامات لكل غرفة', 'تصور 3D وجولة افتراضية قبل البدء', 'إشراف ميداني على التشطيب والتنفيذ'] },
+  { slug: 'apartments', i: 2, kw: 'تصميم شقق في الرياض', projects: ['residence', 'villa'],
+    h1: 'تصميم داخلي للشقق السكنية في الرياض',
+    intro: 'تصميم داخلي عصري وعملي للشقق: نستغل كل متر، ونختار الألوان والخامات والإضاءة عشان الشقة تكون مريحة وتعكس ذوقك، سواء كانت مودرن أو نيو كلاسيك أو كلاسيك.',
+    points: ['توزيع مساحات يستغل كل متر', 'اختيار ستايل وألوان وخامات (تقدر تبدأ باختبار «اكتشف ستايلك»)', 'تصميم مطابخ وغرف نوم وصالات', 'تصور 3D قبل التنفيذ', 'تنفيذ وتشطيب بإشراف الفريق'] },
+  { slug: 'project-management', i: 3, kw: 'إدارة وتنفيذ مشاريع التشطيب في الرياض', projects: ['hitc', 'proger', 'residence'],
+    h1: 'إدارة وتنفيذ مشاريع التصميم والتشطيب في الرياض',
+    intro: 'نتابع مشروعك خطوة بخطوة من المخطط لين التسليم: اختيار الخامات، التنسيق مع المقاولين، الإشراف الميداني، ومطابقة التنفيذ مع التصميم.',
+    points: ['مخططات تنفيذية وإشراف ميداني في كل مرحلة', 'اختيار وتوريد الخامات', 'تنسيق المقاولين والجدول الزمني', 'متابعة الجودة ومطابقة التصميم', 'تسليم نهائي'] },
+  { slug: 'retail', i: 4, kw: 'تصميم محلات تجارية في الرياض', projects: ['hitc', 'proger'],
+    h1: 'تصميم المحلات التجارية في الرياض',
+    intro: 'تصميم محل يعكس هوية علامتك التجارية ويجذب العميل من أول نظرة: الواجهة، توزيع العرض، الإضاءة، والخامات.',
+    points: ['تصميم واجهة تجذب العميل', 'توزيع مساحات العرض والحركة', 'إضاءة تبرز المنتجات', 'هوية بصرية متناسقة مع البراند', 'تنفيذ وتجهيز لين الافتتاح'] },
+  { slug: 'offices', i: 5, kw: 'تصميم مكاتب في الرياض', projects: ['proger', 'hitc'],
+    h1: 'تصميم المكاتب ومقرات الشركات في الرياض',
+    intro: 'بيئة عمل احترافية تعكس هوية شركتك: استقبال، مكاتب إدارية، قاعات اجتماعات، ومساحات عمل مرنة، من التصميم والتصور 3D لين التجهيز والتسليم. من أعمالنا مبنى مكاتب HITC ومكتب بروجر DQ.',
+    points: ['تخطيط مساحات العمل والاستقبال وقاعات الاجتماعات', 'تصميم داخلي يعكس هوية الشركة', 'أعمال التكييف والكهرباء والأسقف والجبس والزجاج', 'تجهيز مكاتب (Fit-out) متكامل', 'تسليم جاهز للتشغيل'] },
+];
+
+const CSS = `:root{--bg:#070605;--gold:#d9b46b;--gold-l:#f6dc9c;--txt:#f2ece1;--mute:#a99d88;--hair:rgba(217,180,107,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--txt);background:var(--bg);line-height:1.85;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--gold-l)}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:rgba(7,6,5,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+.top a{text-decoration:none;color:var(--txt);font-size:15px}
+.top .home{display:flex;align-items:center;gap:8px;font-family:Montserrat,sans-serif;font-weight:600;letter-spacing:.08em;color:var(--gold-l)}
+.top .home img{width:34px;height:34px}
+main{max-width:1080px;margin:0 auto;padding:36px 16px 60px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:14px}
+.crumb a{color:var(--mute)}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.25;color:var(--gold-l);font-weight:700}
+h2{font-size:clamp(22px,3.4vw,30px);margin:42px 0 14px;color:var(--gold-l)}
+h3{font-size:19px;margin:0 0 6px}
+p{color:#e4dccd;font-size:17px;max-width:760px}
+.lead{margin-top:14px;font-size:18.5px}
+.hero{margin-top:26px;border-radius:16px;overflow:hidden;border:1px solid var(--hair)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+ul.pts{list-style:none;display:grid;gap:10px;margin-top:8px}
+ul.pts li{padding:12px 16px;border:1px solid var(--hair);border-radius:12px;background:rgba(22,19,14,.6)}
+ul.pts li::before{content:"◆";color:var(--gold);margin-left:10px;font-size:12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.facts span{padding:8px 14px;border:1px solid var(--hair);border-radius:999px;font-size:14.5px;color:var(--gold-l)}
+.facts small{color:var(--mute);margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.grid figure{border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:#100e0b}
+.grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.grid figcaption{padding:8px 12px;font-size:14px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cards a{display:block;text-decoration:none;color:var(--txt);border:1px solid var(--hair);border-radius:14px;overflow:hidden;background:rgba(22,19,14,.6)}
+.cards img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.cards span{display:block;padding:12px 14px;font-weight:600}
+.cta{margin-top:46px;padding:26px 20px;border:1px solid var(--hair);border-radius:18px;background:linear-gradient(180deg,rgba(22,19,14,.9),rgba(12,11,9,.9));text-align:center}
+.cta p{margin:8px auto 18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-block;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid var(--hair);color:var(--txt)}
+.btn.main{background:linear-gradient(180deg,#f7dd9d,#d4a650 60%,#b9893a);color:#1a1206;border:none}
+details{border:1px solid var(--hair);border-radius:12px;padding:12px 16px;margin-top:10px;background:rgba(22,19,14,.5)}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:8px;font-size:16px}
+footer{border-top:1px solid var(--hair);padding:26px 16px 40px;text-align:center;color:var(--mute);font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-bottom:12px}
+footer nav a{color:var(--mute)}`;
+
+const navLinks = () => `<nav aria-label="خدمات ماكس ديزاين">${SERVICES.map((s) => `<a href="/services/${s.slug}/">${esc(SVC[s.i][0])}</a>`).join('')}</nav>
+<nav aria-label="أعمال ماكس ديزاين">${P.map((p) => `<a href="/projects/${p.id}/">${esc(p.ar)}</a>`).join('')}</nav>`;
+
+const page = ({ url, title, desc, image, h1, crumbs, body, schema }) => `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="/img/logo.png">
+<link rel="canonical" href="${ORIGIN}${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ماكس ديزاين Max Design">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${ORIGIN}${url}">
+<meta property="og:image" content="${ORIGIN}/img/${image}">
+<meta property="og:locale" content="ar_SA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<script type="application/ld+json">${JSON.stringify(schema)}</script>
+<style>${CSS}</style>
+</head>
+<body>
+<header class="top"><a href="/">→ الرئيسية</a><a class="home" href="/"><span>MAX DESIGN</span><img src="/img/logo.png" alt="شعار ماكس ديزاين" width="34" height="34"></a></header>
+<main>
+<div class="crumb">${crumbs.map(([n, u]) => (u ? `<a href="${u}">${esc(n)}</a>` : esc(n))).join(' / ')}</div>
+<h1>${esc(h1)}</h1>
+${body}
+<section class="cta">
+<h2 style="margin-top:0">خلّنا نصمّم مساحتك</h2>
+<p>ماكس ديزاين · شارع وادي الصخيرة، القادسية، الرياض. كلّمنا على الواتساب وابعت نوع المشروع والمساحة والحي.</p>
+<div class="btns"><a class="btn main" href="${WA}">واتساب 0579277975</a><a class="btn" href="tel:${TEL}">اتصال</a><a class="btn" href="${MAP}" target="_blank" rel="noopener">موقعنا على جوجل ماب</a></div>
+</section>
+</main>
+<footer>${navLinks()}<div>© ماكس ديزاين Max Design · تصميم داخلي وتنفيذ في الرياض</div></footer>
+</body>
+</html>
+`;
+
+const breadcrumb = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + url })) });
+const business = { '@id': `${ORIGIN}/#business` };
+
+const write = (rel, html) => {
+  const f = path.join(SITE, rel, 'index.html');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, html);
+};
+
+const figure = (img, cap, alt) => `<figure><img src="/img/${img}" alt="${esc(alt)}" loading="lazy" width="800" height="600"><figcaption>${esc(cap)}</figcaption></figure>`;
+const projectCards = (ids) => `<div class="cards">${ids.map((id) => P.find((p) => p.id === id)).filter(Boolean)
+  .map((p) => `<a href="/projects/${p.id}/"><img src="/img/${p.hero}" alt="${esc(p.ar)} - ماكس ديزاين" loading="lazy"><span>${esc(p.ar)}</span></a>`).join('')}</div>`;
+
+// ---- services ----
+for (const s of SERVICES) {
+  const v = SVC[s.i];
+  const url = `/services/${s.slug}/`;
+  const faq = [
+    [`كيف أبدأ مشروع ${v[0]} مع ماكس ديزاين؟`, 'ابعت لنا على الواتساب نوع المشروع والمساحة التقريبية والحي، ونرتب معك استشارة. بعدها نمشي على أربع مراحل: التصميم، اختيار الخامات، التنفيذ بإشراف ميداني، ثم التسليم.'],
+    ['هل تقدمون تصور ثلاثي الأبعاد قبل التنفيذ؟', 'نعم، كل مشروع يمر بمرحلة الفكرة وتوزيع المساحات والتصور ثلاثي الأبعاد (3D) قبل ما يبدأ التنفيذ، عشان تشوف النتيجة وتعتمدها.'],
+    ['هل تنفذون التصميم أو تصممون فقط؟', 'نغطي المشروع من التصميم لين التسليم: اختيار الخامات، المخططات الهندسية، الإشراف على التنفيذ والمقاولين، وتسليم المفتاح.'],
+    ['وين مقر ماكس ديزاين؟', 'الاستوديو في شارع وادي الصخيرة، حي القادسية، الرياض، ونخدم مشاريع في الرياض والمملكة.'],
+  ];
+  const body = `<p class="lead">${esc(s.intro)}</p>
+<div class="hero"><img src="/img/${v[4]}" alt="${esc(s.kw)} - ماكس ديزاين" width="1600" height="900"></div>
+<h2>وش يشمل ${esc(v[0])}؟</h2>
+<ul class="pts">${s.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>طريقة الشغل: من المخطط لين التسليم</h2>
+<ul class="pts"><li><b>التصميم:</b> الفكرة وتوزيع المساحات والتصور ثلاثي الأبعاد.</li><li><b>الخامات:</b> التشطيبات ولوحات الألوان والمود بورد لكل مساحة.</li><li><b>التنفيذ:</b> مخططات هندسية وإشراف ميداني في كل مرحلة.</li><li><b>التسليم:</b> تجربة سلسة لين تسليم المفتاح.</li></ul>
+<h2>من أعمالنا</h2>
+${projectCards(s.projects)}
+<h2>أسئلة شائعة</h2>
+${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}`;
+  write(`services/${s.slug}`, page({
+    url, image: v[4], h1: s.h1,
+    title: `${s.h1} | ماكس ديزاين`,
+    desc: `${s.kw}: ${s.intro}`.slice(0, 158),
+    crumbs: [['الرئيسية', '/'], ['خدماتنا', '/#services'], [v[0]]],
+    body,
+    schema: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'Service', name: s.h1, serviceType: v[0], description: s.intro, url: ORIGIN + url, provider: business, areaServed: { '@type': 'City', name: 'Riyadh' }, image: `${ORIGIN}/img/${v[4]}` },
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      breadcrumb([['الرئيسية', '/'], [v[0], url]]),
+    ] },
+  }));
+}
+
+// ---- projects ----
+for (const p of P) {
+  const url = `/projects/${p.id}/`;
+  const tabs = p.tabs.map((t) => `<h2>${esc(t[0])}</h2><div class="grid">${t[2].map((it) => figure(it[0], it[1], `${it[1]} - ${p.ar} - ماكس ديزاين الرياض`)).join('')}</div>`).join('\n');
+  const related = SERVICES.filter((s) => s.projects.includes(p.id));
+  const body = `<p class="lead">${esc(p.dAr)}</p>
+<div class="facts">${p.facts.map((f) => `<span><small>${esc(f[2])}</small>${esc(f[0])}</span>`).join('')}</div>
+<div class="hero"><img src="/img/${p.hero}" alt="${esc(p.ar)} - تصميم ماكس ديزاين في الرياض" width="1600" height="900"></div>
+${tabs}
+${related.length ? `<h2>خدمات مرتبطة</h2><ul class="pts">${related.map((s) => `<li><a href="/services/${s.slug}/">${esc(s.h1)}</a></li>`).join('')}</ul>` : ''}`;
+  const images = p.tabs.flatMap((t) => t[2].map((it) => `${ORIGIN}/img/${it[0]}`));
+  write(`projects/${p.id}`, page({
+    url, image: p.hero, h1: p.ar,
+    title: `${p.ar} | أعمال ماكس ديزاين في الرياض`,
+    desc: `${p.ar} من تصميم ماكس ديزاين: ${p.dAr}`.slice(0, 158),
+    crumbs: [['الرئيسية', '/'], ['أعمالنا', '/#work'], [p.ar]],
+    body,
+    schema: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'CreativeWork', name: p.ar, alternateName: p.en, description: p.dAr, url: ORIGIN + url, creator: business, image: images.slice(0, 20), locationCreated: { '@type': 'Place', name: 'Riyadh' } },
+      breadcrumb([['الرئيسية', '/'], [p.ar, url]]),
+    ] },
+  }));
+}
+
+// ---- crawlable links on the homepage ----
+const START = '<!--seo-links-->', END = '<!--/seo-links-->';
+const block = `${START}<nav class="seo-links" aria-label="روابط الموقع">${navLinks()}</nav>${END}`;
+let h = home;
+if (h.includes(START)) h = h.slice(0, h.indexOf(START)) + block + h.slice(h.indexOf(END) + END.length);
+else {
+  const f = '<footer class="in">';
+  if (!h.includes(f)) throw new Error('footer not found');
+  h = h.replace(f, `${f}${block}`);
+}
+fs.writeFileSync(path.join(SITE, 'index.html'), h);
+
+// ---- sitemap ----
+const today = new Date().toISOString().slice(0, 10);
+const urls = [['/', '1.0'], ...SERVICES.map((s) => [`/services/${s.slug}/`, '0.9']), ...P.map((p) => [`/projects/${p.id}/`, '0.8']), ['/tour/', '0.6'], ['/style/', '0.6'], ['/contact/', '0.5']];
+fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([u, pr]) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join('\n')}
+</urlset>
+`);
+console.log(`services: ${SERVICES.length}, projects: ${P.length}, sitemap urls: ${urls.length}`);
