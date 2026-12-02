@@ -126,6 +126,11 @@ main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:96px max
 .feat[aria-pressed="true"] i{background:var(--gold);color:#1a1206;border-color:var(--gold)}
 .feat:hover{border-color:rgba(217,180,107,.6)}
 .grp{margin-bottom:26px}
+.grp input.txt{width:100%;max-width:420px;padding:13px 16px;border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:16px}
+.grp input.txt:focus{outline:2px solid var(--gold);outline-offset:1px}
+.wa-note{font-size:14px;color:#bfb39d;margin:4px 0 12px}
+.stick{display:none}
+@media(max-width:860px){.stick{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(7,6,5,.94);border-top:1px solid var(--hair);backdrop-filter:blur(10px)}.stick .go{flex:1;justify-content:center;text-decoration:none}body.has-stick footer{padding-bottom:90px}}
 .grp h3{font-size:17px;font-weight:600;margin-bottom:12px;color:#e8dfcf}
 .next{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 /* project summary */
@@ -186,13 +191,18 @@ const T={
    feats:['واجهة ولوحة','فترينات عرض','كاشير','غرف قياس','مخزن','إضاءة عرض','هوية بصرية كاملة'],
    area:['أقل من 80 م²','80 – 200 م²','200 – 500 م²','أكثر من 500 م²']}
 };
+/* where the visitor came from (?utm_source=… or ?src=…), kept for the session, added to the WhatsApp message */
+const SRC=(()=>{const q=new URLSearchParams(location.search);let v=q.get('utm_source')||q.get('src')||'';try{if(v)sessionStorage.setItem('md_src',v);else v=sessionStorage.getItem('md_src')||''}catch(e){}return v})();
+/* conversion hook: pushes to dataLayer and calls window.mdConversion once an ads tag is installed */
+const track=n=>{try{(window.dataLayer=window.dataLayer||[]).push({event:'lead_'+n,lead_source:SRC})}catch(e){}try{typeof window.mdConversion==='function'&&window.mdConversion(n)}catch(e){}};
+const WHEN=['فوراً','خلال ٣ شهور','بعد ٣ شهور'];
 const STAGE=['أرض فاضية (نبدأ من التصميم المعماري)','على العضم','مشطّب ويحتاج تجديد'];
 const SVC=['تصميم فقط','تصميم وتنفيذ','لسه ما قررت'];
 const app=document.getElementById('app');
 const im=k=>`/img/style/${k}.webp`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let st={};
-function reset(){st={type:null,step:0,ans:[],feats:[],area:null,stage:null,svc:null}}
+function reset(){st={type:null,step:0,ans:[],feats:[],area:null,stage:null,svc:null,when:null,hood:''}}
 function total(){return st.type?T[st.type].qs.length+3:1}
 function prog(n){return `<div class="prog">${n>0?'<button type="button" id="prev">→ رجوع</button>':''}<div class="bar"><i style="width:${n/total()*100}%"></i></div><span>${st.type?(n+1)+' / '+total():''}</span></div>`}
 function wire(n){requestAnimationFrame(()=>{const b=app.querySelector('.bar i');b&&(b.style.width=((n+1)/total()*100)+'%')});
@@ -233,16 +243,18 @@ function details(){const t=T[st.type],n=st.step;
  <div class="grp"><h3>المساحة التقريبية</h3>${chips('area',t.area,st.area)}</div>
  <div class="grp"><h3>وين وصل المشروع؟</h3>${chips('stage',STAGE,st.stage)}</div>
  <div class="grp"><h3>إيش تحتاج منا؟</h3>${chips('svc',SVC,st.svc)}</div>
+ <div class="grp"><h3>تبي تبدأ متى؟</h3>${chips('when',WHEN,st.when)}</div>
+ <div class="grp"><h3>الحي <small style="color:#a99d88;font-weight:400">(اختياري)</small></h3><input class="txt" id="hood" type="text" placeholder="مثلاً النرجس" value="${esc(st.hood)}"></div>
  <div class="next"><button class="go" type="button" id="nx">شوف ستايلك <span aria-hidden="true">←</span></button></div></section>`;
  app.querySelectorAll('.feat[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;st[g]=b.dataset.v;app.querySelectorAll(`.feat[data-g="${g}"]`).forEach(x=>{const on=x===b;x.setAttribute('aria-pressed',on);x.setAttribute('aria-checked',on)})});
- document.getElementById('nx').onclick=()=>{st.step++;render()};wire(n);}
+ const hd=document.getElementById('hood');hd.oninput=()=>{st.hood=hd.value.trim()};document.getElementById('nx').onclick=()=>{st.hood=hd.value.trim();st.step++;track('quiz_done');render()};wire(n);}
 function result(){const t=T[st.type],c={m:0,c:0,d:0};st.ans.forEach(a=>c[a]++);
  const k=Object.keys(c).sort((a,b)=>c[b]-c[a]||st.ans.indexOf(a)-st.ans.indexOf(b))[0],r=S[k],N=st.ans.length;
  const pics=t.qs.filter(q=>PQ[q].img).map(q=>im(PQ[q].img+'-'+k)).slice(0,3);
  const lines=[`السلام عليكم، سويت اختبار الستايل في موقعكم:`,`نوع المشروع: ${t.ar}`,`الستايل: ${r.name}`];
  if(st.feats.length)lines.push(`أبي فيه: ${st.feats.join('، ')}`);
- if(st.area)lines.push(`المساحة: ${st.area}`);if(st.stage)lines.push(`المرحلة: ${st.stage}`);if(st.svc)lines.push(`الخدمة: ${st.svc}`);
- lines.push('أبغى أتواصل معكم بخصوص المشروع.');
+ if(st.area)lines.push(`المساحة: ${st.area}`);if(st.stage)lines.push(`المرحلة: ${st.stage}`);if(st.svc)lines.push(`الخدمة: ${st.svc}`);if(st.when)lines.push(`البدء: ${st.when}`);if(st.hood)lines.push(`الحي: ${st.hood}`);
+ lines.push('أبغى أتواصل معكم بخصوص المشروع.');lines.push(SRC?`(المصدر: ${SRC} / اختبار الستايل)`:'(المصدر: اختبار الستايل)');
  const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
  app.innerHTML=`<section class="screen res">
   <div class="mood">${pics.map(s=>`<img src="${s}" alt="">`).join('')}</div>
@@ -250,12 +262,14 @@ function result(){const t=T[st.type],c={m:0,c:0,d:0};st.ans.forEach(a=>c[a]++);
    <p class="d">${r.d}</p>
    <div class="sw">${r.sw.map(x=>`<span style="background:${x}" title="${x}"></span>`).join('')}</div>
    <div class="mats">${r.mats.map(m=>`<div><b>${m[0]}</b><small>${m[1]}</small></div>`).join('')}</div>
-   <div class="brief"><h3>ملخص مشروعك</h3><dl>${row('النوع',t.ar)}${row('الستايل',r.name)}${row('يشمل',st.feats.join('، '))}${row('المساحة',st.area)}${row('المرحلة',st.stage)}${row('الخدمة',st.svc)}</dl></div>
+   <div class="brief"><h3>ملخص مشروعك</h3><dl>${row('النوع',t.ar)}${row('الستايل',r.name)}${row('يشمل',st.feats.join('، '))}${row('المساحة',st.area)}${row('المرحلة',st.stage)}${row('الخدمة',st.svc)}${row('البدء',st.when)}${row('الحي',st.hood)}</dl></div>
    <div class="score">${Object.keys(S).map(x=>`<div><span>${S[x].name}</span><div class="b"><i style="width:${c[x]/N*100}%"></i></div><em>${Math.round(c[x]/N*100)}%</em></div>`).join('')}</div>
-   <div class="act"><a class="go" href="https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}" target="_blank" rel="noopener">ابعت ملخص مشروعك واتساب <span aria-hidden="true">←</span></a>
+   <p class="wa-note">ابعت الملخص على الواتساب، وفريقنا يتواصل معك ويرتب لك استشارة.</p>
+   <div class="act"><a class="go wa-go" href="https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}" target="_blank" rel="noopener">ابعت ملخص مشروعك واتساب <span aria-hidden="true">←</span></a>
    <button class="ghost" type="button" id="again">أعد الاختبار</button><a class="ghost" href="/#work">شوف أعمالنا</a></div>
-  </div></section><footer>© MAX DESIGN · RIYADH</footer>`;
- document.getElementById('again').onclick=intro;scrollTo({top:0,behavior:'smooth'});}
+  </div></section><footer>© MAX DESIGN · RIYADH</footer><div class="stick"><a class="go wa-go" href="https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}" target="_blank" rel="noopener">ابعت ملخص مشروعك واتساب</a></div>`;
+ document.body.classList.add('has-stick');app.querySelectorAll('.wa-go').forEach(a=>a.addEventListener('click',()=>track('whatsapp')));
+ document.getElementById('again').onclick=()=>{document.body.classList.remove('has-stick');intro()};scrollTo({top:0,behavior:'smooth'});}
 /* warm the image cache so questions show instantly */
 setTimeout(()=>{Object.values(PQ).forEach(q=>q.img&&['m','c','d'].forEach(k=>{const i=new Image();i.src=im(q.img+'-'+k)}))},800);
 intro();
