@@ -1,12 +1,8 @@
 // Light / dark theme toggle for maxdesign.sa.
 // The theme itself is applied before first paint by a tiny inline script in each page's <head>
-// (reads localStorage 'md-theme', falls back to prefers-color-scheme). This file wires the buttons.
+// (reads localStorage 'md-theme'; dark unless the visitor picked light). This file wires the buttons.
 (function () {
   var root = document.documentElement, KEY = 'md-theme';
-  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
-  function saved() {
-    try { var t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; }
-  }
   function apply(t) {
     root.setAttribute('data-theme', t);
     var bg = getComputedStyle(root).backgroundColor, m = document.querySelector('meta[name="theme-color"]');
@@ -29,11 +25,6 @@
     try { localStorage.setItem(KEY, t); } catch (err) {}
     apply(t);
   });
-  // Follow the device setting until the visitor picks a theme themselves.
-  if (mq) {
-    var onSys = function (e) { if (!saved()) apply(e.matches ? 'light' : 'dark'); };
-    if (mq.addEventListener) mq.addEventListener('change', onSys); else if (mq.addListener) mq.addListener(onSys);
-  }
   // Language switch on the homepage changes <html lang>: keep the button label in step.
   if (window.MutationObserver) new MutationObserver(function () { apply(current()); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { apply(current()); });
