@@ -4,7 +4,7 @@ import sys, pathlib
 
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "deck.html")
 
-PHONE = "+966 57 927 7975"
+PHONE = "+966 50 383 6993"
 EMAIL = "info@maxdesign.sa"
 WEB = "maxdesign.sa"
 ADDR_EN = "Wadi Al-Sukhayrah St., Al-Qadisiyah, Riyadh"
