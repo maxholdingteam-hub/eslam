@@ -15,7 +15,7 @@
 | النشاط | تصميم داخلي وتنفيذ | Interior Design & Fit-out |
 | العنوان | شارع وادي الصخيرة، حي القادسية، الرياض 13261 | Wadi Al-Sukhayrah St., Al-Qadisiyah, Riyadh 13261, Saudi Arabia |
 | الرمز (Plus code) | RRGG+X2 القادسية، الرياض | RRGG+X2 Al-Qadisiyah, Riyadh |
-| الجوال / واتساب | 0579277975 | +966 57 927 7975 |
+| الجوال / واتساب | 0503836993 | +966 50 383 6993 |
 | الإيميل | info@maxdesign.sa | info@maxdesign.sa |
 | الموقع | https://maxdesign.sa/ | https://maxdesign.sa/ |
 | جوجل ماب | https://maps.app.goo.gl/foMESx4zTKYM3d9n9 | |

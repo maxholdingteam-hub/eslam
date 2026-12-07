@@ -12,8 +12,8 @@ const SITE = path.resolve('max-design-site');
 const ORIGIN = 'https://maxdesign.sa';
 const MAP = 'https://www.google.com/maps?cid=13289472720349933852';
 const APPLE_MAP = 'https://maps.apple.com/?ll=24.82749,46.8250283&amp;q='+encodeURIComponent('ماكس ديزاين');
-const WA = 'https://wa.me/966579277975';
-const TEL = '+966579277975';
+const WA = 'https://wa.me/966503836993';
+const TEL = '+966503836993';
 
 const home = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
 const grab = (name) => {
@@ -207,7 +207,7 @@ ${body}
 <section class="cta">
 <h2 style="margin-top:0">خلّنا نصمّم مساحتك</h2>
 <p>ماكس ديزاين · شارع وادي الصخيرة، القادسية، الرياض. كلّمنا على الواتساب وابعت نوع المشروع والمساحة والحي.</p>
-<div class="btns"><a class="btn main" href="${WA}">واتساب 0579277975</a><a class="btn" href="tel:${TEL}">اتصال</a><a class="btn" href="${MAP}" target="_blank" rel="noopener">جوجل ماب</a><a class="btn" href="${APPLE_MAP}" target="_blank" rel="noopener">خرائط آبل</a></div>
+<div class="btns"><a class="btn main" href="${WA}">واتساب 0503836993</a><a class="btn" href="tel:${TEL}">اتصال</a><a class="btn" href="${MAP}" target="_blank" rel="noopener">جوجل ماب</a><a class="btn" href="${APPLE_MAP}" target="_blank" rel="noopener">خرائط آبل</a></div>
 </section>
 </main>
 <footer>${navLinks()}<div>© ماكس ديزاين Max Design · تصميم داخلي وتنفيذ في الرياض</div></footer>
@@ -335,7 +335,7 @@ write('blog', page({
 const PRIVACY_UPDATED = '٦ ديسمبر ٢٠٢٦';
 const MAIL = 'info@maxdesign.sa';
 const mailA = `<a href="mailto:${MAIL}">${MAIL}</a>`;
-const waA = `<a href="${WA}">0579277975</a>`;
+const waA = `<a href="${WA}">0503836993</a>`;
 write('privacy', page({
   url: '/privacy/', image: 'r-39.webp', h1: 'سياسة الخصوصية',
   title: 'سياسة الخصوصية | ماكس ديزاين',

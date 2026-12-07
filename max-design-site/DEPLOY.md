@@ -15,7 +15,7 @@ Static site: `index.html`, `img/`, `robots.txt`, `sitemap.xml`, `404.html`, `_he
    Cloudflare creates the DNS records and the HTTPS certificate.
 
 ## Contact form
-The project-brief form opens WhatsApp (+966 57 927 7975) with the brief pre-filled. There is no
+The project-brief form opens WhatsApp (+966 50 383 6993) with the brief pre-filled. There is no
 server-side form storage on this host.
 
 ## SEO

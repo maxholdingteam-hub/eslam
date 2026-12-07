@@ -66,7 +66,7 @@ body{background:var(--void);color:var(--bone);font-family:var(--b-ar);overflow:h
   <div class="hint" id="hint">اسحب للفّ حول المكان · اضغط على النقاط الذهبية</div>
   <div class="card" id="card" role="dialog" aria-live="polite">
     <small id="cen"></small><h3 id="ct"></h3><p id="cd"></p><ul id="cl"></ul>
-    <div class="row"><a id="cwa" href="https://wa.me/966579277975" target="_blank" rel="noopener">أبي زيّها في بيتي</a><button type="button" id="cx">إغلاق</button></div>
+    <div class="row"><a id="cwa" href="https://wa.me/966503836993" target="_blank" rel="noopener">أبي زيّها في بيتي</a><button type="button" id="cx">إغلاق</button></div>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -149,7 +149,7 @@ function buildHs(){
 }
 function openCard(h){ $('#cen').textContent = h.en; $('#ct').textContent = h.t; $('#cd').textContent = h.d;
   $('#cl').innerHTML = h.m.map(m => `<li><span>${m[0]}</span><span>${m[1]}</span></li>`).join('');
-  $('#cwa').href = 'https://wa.me/966579277975?text=' + encodeURIComponent('مرحبا ماكس ديزاين، عجبني ' + h.t + ' في جولة الفيلا وأبي زيّه في بيتي');
+  $('#cwa').href = 'https://wa.me/966503836993?text=' + encodeURIComponent('مرحبا ماكس ديزاين، عجبني ' + h.t + ' في جولة الفيلا وأبي زيّه في بيتي');
   $('#card').classList.add('on'); }
 function closeCard(){ $('#card').classList.remove('on'); }
 $('#cx').onclick = closeCard;
